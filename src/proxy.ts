@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Rutas que requieren sesión. La autorización real la hace RLS en la base de datos. */
-const PROTECTED_PREFIXES = ["/app", "/admin"];
+const PROTECTED_PREFIXES = ["/app", "/admin", "/documentos"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;

@@ -1,4 +1,7 @@
 import Link from "next/link";
+import { Suspense } from "react";
+import { getUnreadCount } from "@/features/notifications/queries";
+import { getSessionContext } from "@/lib/auth/session";
 import { LogoMark } from "@/components/brand/logo";
 import { WorkerNav } from "./nav";
 
@@ -19,14 +22,24 @@ export default function WorkerLayout({ children }: LayoutProps<"/app">) {
             </span>
           </Link>
           <div className="ml-auto hidden md:block">
-            <WorkerNav />
+            <Suspense fallback={<WorkerNav />}>
+              <NavWithCount />
+            </Suspense>
           </div>
         </div>
       </header>
       <main className="mx-auto w-full max-w-3xl flex-1 px-4 pb-28 pt-5 md:pb-10">{children}</main>
       <div className="md:hidden">
-        <WorkerNav />
+        <Suspense fallback={<WorkerNav />}>
+          <NavWithCount />
+        </Suspense>
       </div>
     </div>
   );
+}
+
+async function NavWithCount() {
+  const ctx = await getSessionContext();
+  const unread = ctx ? await getUnreadCount(ctx.userId) : 0;
+  return <WorkerNav unread={unread} />;
 }

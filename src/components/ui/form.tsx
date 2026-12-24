@@ -134,3 +134,39 @@ export function FormMessage({ ok, children }: { ok?: boolean; children?: ReactNo
     </div>
   );
 }
+
+export function TextAreaField({
+  label,
+  error,
+  hint,
+  id,
+  className,
+  ...props
+}: ComponentProps<"textarea"> & { label: string; error?: string; hint?: ReactNode }) {
+  const autoId = useId();
+  const areaId = id ?? autoId;
+  return (
+    <div className={cn("space-y-1.5", className)}>
+      <label htmlFor={areaId} className="block text-sm font-medium">
+        {label}
+      </label>
+      <textarea
+        id={areaId}
+        aria-invalid={error ? true : undefined}
+        aria-describedby={error ? `${areaId}-error` : hint ? `${areaId}-hint` : undefined}
+        className={cn(inputClass, "h-auto min-h-24 py-2.5 leading-relaxed")}
+        {...props}
+      />
+      {hint && !error ? (
+        <p id={`${areaId}-hint`} className="text-xs text-muted">
+          {hint}
+        </p>
+      ) : null}
+      {error ? (
+        <p id={`${areaId}-error`} className="flex items-center gap-1 text-xs font-medium text-danger">
+          <AlertCircle className="size-3.5 shrink-0" aria-hidden /> {error}
+        </p>
+      ) : null}
+    </div>
+  );
+}

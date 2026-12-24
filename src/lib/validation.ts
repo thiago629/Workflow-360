@@ -27,6 +27,8 @@ export type FormState = {
   fieldErrors?: Record<string, string>;
   /** Valores NO sensibles para repoblar el formulario tras un error (nunca contraseñas). */
   values?: Record<string, string>;
+  /** Marca de tiempo del envío correcto (sirve para reiniciar el formulario). */
+  at?: number;
 };
 
 export function fieldErrorsFrom(error: z.ZodError): Record<string, string> {

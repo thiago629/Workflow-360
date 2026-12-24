@@ -22,6 +22,7 @@ npx supabase start          # Postgres, Auth, Storage y Mailpit en Docker; aplic
 npx supabase status         # muestra la URL y las claves locales
 cp .env.example .env.local  # pegar API URL, Publishable key y Secret key de `status`
 npm run seed:dev            # datos ficticios de prueba (solo funciona contra localhost)
+npm run push:configure      # opcional: conecta pg_cron con /api/cron/push (notificaciones push)
 npm run dev                 # http://localhost:3000
 ```
 
@@ -37,12 +38,16 @@ npm run dev                 # http://localhost:3000
 
 1. Crear un proyecto en <https://supabase.com/dashboard> (región **UE**, p. ej. Frankfurt).
 2. *Project Settings → API Keys*: copiar la **Project URL** y la **Publishable key** en `.env.local`.
-3. Aplicar las migraciones: *SQL Editor* → pegar `supabase/migrations/20261224000001_core_schema.sql`
-   y `supabase/migrations/20261224000002_access_flows.sql`, en orden
-   (o, con la CLI: `npx supabase link` y `npx supabase db push`).
+3. Aplicar las migraciones de `supabase/migrations/`, en orden (con la CLI:
+   `npx supabase link` y `npx supabase db push`). En *Database → Extensions* activar
+   `pg_cron` y `pg_net` **antes** para que se programen las automatizaciones.
 4. Configurar SMTP propio (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`)
    y, en Auth, desactivar el registro público y usar las plantillas de `supabase/templates/`.
-5. Nombrar al primer superadministrador (SQL Editor, tras registrarse):
+5. Generar claves VAPID nuevas (`npx web-push generate-vapid-keys`) y un `CRON_SECRET`
+   largo; ponerlos en las variables del servidor (Vercel) y ejecutar
+   `PUSH_DISPATCH_URL=https://tu-dominio/api/cron/push npm run push:configure` con las
+   variables de producción para que la base de datos dispare los envíos.
+6. Nombrar al primer superadministrador (SQL Editor, tras registrarse):
    `insert into platform_admins (user_id) select id from auth.users where email = 'tu@email';`
 
 ## Comandos
@@ -57,3 +62,5 @@ npm run dev                 # http://localhost:3000
 | `npm run test:db` | Pruebas de RLS y reglas de negocio en PostgreSQL |
 | `npm run seed:dev` | Datos ficticios en el Supabase **local** |
 | `npm run db:reset` | Reinicia la base de datos local |
+| `npm run push:configure` | Guarda en Vault la URL y el secreto del envío push |
+| `npm run icons` | Regenera los iconos de la PWA desde el logotipo |

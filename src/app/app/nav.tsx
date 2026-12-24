@@ -1,17 +1,19 @@
 "use client";
 
-import { House, UserRound } from "lucide-react";
+import { Bell, CalendarDays, Clock3, House, UserRound } from "lucide-react";
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { cn } from "@/lib/utils";
 
-/** Solo se muestran los apartados ya disponibles; el resto se añade en cada fase. */
 const ITEMS = [
   { href: "/app", label: "Inicio", Icon: House, exact: true },
+  { href: "/app/jornada", label: "Mi jornada", Icon: Clock3, exact: false },
+  { href: "/app/agenda", label: "Agenda", Icon: CalendarDays, exact: false },
+  { href: "/app/alertas", label: "Alertas", Icon: Bell, exact: false },
   { href: "/app/perfil", label: "Perfil", Icon: UserRound, exact: false },
 ] as const;
 
-export function WorkerNav() {
+export function WorkerNav({ unread = 0 }: { unread?: number }) {
   const pathname = usePathname();
   return (
     <nav
@@ -32,8 +34,16 @@ export function WorkerNav() {
                   active ? "text-primary md:bg-primary-soft" : "text-muted hover:text-foreground",
                 )}
               >
-                <Icon className="size-[22px] md:size-4" strokeWidth={active ? 2.4 : 2} aria-hidden />
+                <span className="relative md:mr-1">
+                  <Icon className="size-[22px] md:size-4" strokeWidth={active ? 2.4 : 2} aria-hidden />
+                  {href === "/app/alertas" && unread > 0 ? (
+                    <span className="absolute -right-2 -top-1.5 min-w-4 md:-right-1 md:-top-2 rounded-full bg-danger px-1 text-center text-[10px] font-bold leading-4 text-white">
+                      {unread > 9 ? "9+" : unread}
+                    </span>
+                  ) : null}
+                </span>
                 {label}
+                {href === "/app/alertas" && unread > 0 ? <span className="sr-only"> ({unread} sin leer)</span> : null}
               </Link>
             </li>
           );

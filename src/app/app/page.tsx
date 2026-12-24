@@ -1,11 +1,20 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { Suspense } from "react";
-import { ArrowRight, Bell, Building2, CalendarDays, Clock3, LayoutDashboard, MapPin } from "lucide-react";
+import { ArrowRight, Bell, BellRing, Building2, CalendarDays, Clock3, LayoutDashboard, MapPin } from "lucide-react";
 import { LiveClock } from "@/components/live-clock";
+import { InstallPrompt } from "@/components/pwa";
 import { Badge, Card, buttonClass } from "@/components/ui/primitives";
 import { SubmitButton } from "@/components/ui/form";
 import { completeOnboarding } from "@/features/auth/actions";
+import { getUnreadCount } from "@/features/notifications/queries";
+import { getMyReminders } from "@/features/reminders/queries";
+import { getOpenBacklog, getTasksInRange } from "@/features/tasks/queries";
+import { TaskItem } from "@/features/tasks/task-item";
+import { toTaskItem } from "@/features/tasks/view";
+import { ClockCard } from "@/features/time/clock-card";
+import { getClockState } from "@/features/time/queries";
+import { addDays, currentTimeMs, dateKey, formatWhen, startOfDay } from "@/lib/time";
 import { requireWorkerArea } from "@/lib/auth/guards";
 import { canUseAdmin, firstName } from "@/lib/auth/session";
 import { ROLE_LABELS } from "@/lib/roles";
@@ -30,12 +39,28 @@ function greeting(): string {
 async function MyDay() {
   const ctx = await requireWorkerArea();
   const name = firstName(ctx.fullName, ctx.email);
+  const tz = ctx.active.timezone;
+  const nowMs = currentTimeMs();
+  const today = dateKey(new Date(nowMs), tz);
+  const emp = ctx.active.employeeId;
+
+  const [clock, todayTasks, backlog, reminders, unread] = await Promise.all([
+    getClockState(emp, tz, nowMs),
+    getTasksInRange([emp], startOfDay(today, tz), startOfDay(addDays(today, 1), tz)),
+    getOpenBacklog([emp], startOfDay(today, tz)),
+    getMyReminders(ctx.userId),
+    getUnreadCount(ctx.userId),
+  ]);
+  const tasks = [...backlog.overdue, ...todayTasks].filter((t) => t.status !== "cancelled");
+  const pending = tasks.filter((t) => t.status !== "done").length;
+  const nextReminders = reminders.filter((r) => r.enabled && r.next_run_at).slice(0, 3);
+  const taskOpts = { userId: ctx.userId, tz, nowKey: today, nowMs, isAdmin: ctx.active.role === "admin" };
 
   return (
     <div className="space-y-5">
       <section>
         <p className="text-sm text-muted">
-          <LiveClock />
+          <LiveClock timeZone={tz} />
         </p>
         <h1 className="mt-1 text-2xl font-bold tracking-tight">
           {greeting()}, {name}
@@ -43,6 +68,65 @@ async function MyDay() {
       </section>
 
       {!ctx.onboardingCompleted ? <Welcome companyName={ctx.active.companyName} /> : null}
+
+      <ClockCard state={clock} />
+
+      <InstallPrompt />
+
+      {unread > 0 ? (
+        <Link href="/app/alertas" className="flex items-center gap-3 rounded-[var(--radius-card)] border border-primary/30 bg-primary-soft px-4 py-3 text-sm font-medium text-primary">
+          <BellRing className="size-4" aria-hidden />
+          Tienes {unread} {unread === 1 ? "aviso sin leer" : "avisos sin leer"}
+          <ArrowRight className="ml-auto size-4" aria-hidden />
+        </Link>
+      ) : null}
+
+      <Card>
+        <div className="mb-1 flex items-start justify-between gap-3">
+          <div>
+            <h2 className="text-[15px] font-semibold">Hoy en tu agenda</h2>
+            <p className="text-sm text-muted">
+              {tasks.length === 0 ? "No tienes tareas para hoy." : pending === 0 ? "Todo hecho por hoy." : `${pending} ${pending === 1 ? "tarea pendiente" : "tareas pendientes"}`}
+            </p>
+          </div>
+          <Link href="/app/agenda" className="text-sm font-medium text-primary hover:underline">
+            Ver agenda
+          </Link>
+        </div>
+        {tasks.length > 0 ? (
+          <ul className="divide-y">
+            {tasks.slice(0, 6).map((t) => (
+              <TaskItem key={t.id} task={toTaskItem(t, { ...taskOpts, showDay: t.due_at ? dateKey(t.due_at, tz) !== today : false })} />
+            ))}
+          </ul>
+        ) : (
+          <Link href="/app/agenda" className={buttonClass("secondary", "sm", "mt-3")}>
+            Planificar una tarea
+          </Link>
+        )}
+      </Card>
+
+      <Card>
+        <div className="mb-3 flex items-start justify-between gap-3">
+          <h2 className="text-[15px] font-semibold">Próximos recordatorios</h2>
+          <Link href="/app/alertas" className="text-sm font-medium text-primary hover:underline">
+            Gestionar
+          </Link>
+        </div>
+        {nextReminders.length === 0 ? (
+          <p className="text-sm text-muted">No tienes recordatorios activos.</p>
+        ) : (
+          <ul className="space-y-2">
+            {nextReminders.map((r) => (
+              <li key={r.id} className="flex items-center gap-3 text-sm">
+                <Bell className="size-4 shrink-0 text-muted" aria-hidden />
+                <span className="min-w-0 flex-1 truncate font-medium">{r.title}</span>
+                <span className="shrink-0 tabular-nums text-muted">{formatWhen(r.next_run_at!, today, tz)}</span>
+              </li>
+            ))}
+          </ul>
+        )}
+      </Card>
 
       <Card className="flex items-center gap-4">
         <span className="grid size-11 shrink-0 place-items-center rounded-xl bg-primary-soft text-primary">
@@ -109,7 +193,8 @@ function MyDaySkeleton() {
     <div className="space-y-5" aria-busy="true" aria-label="Cargando">
       <div className="h-4 w-48 animate-pulse rounded bg-surface-muted" />
       <div className="h-8 w-64 animate-pulse rounded bg-surface-muted" />
-      <div className="h-20 animate-pulse rounded-2xl bg-surface-muted" />
+      <div className="h-72 animate-pulse rounded-2xl bg-surface-muted" />
+      <div className="h-32 animate-pulse rounded-2xl bg-surface-muted" />
     </div>
   );
 }

@@ -1,5 +1,35 @@
 # Changelog
 
+## [0.3.0] — 2026-12-24 · Fases C–H
+
+### Trabajador (C)
+* Mi día con fichaje real: entrada, pausas (descanso/comida), salida con confirmación; solo
+  se muestra como guardado lo que confirma el servidor; sin conexión los botones se bloquean.
+* Mi jornada: horas por día (semana/mes), registros con pausas y lugar, solicitudes de
+  corrección y descarga CSV del propio registro.
+* Agenda (día/semana/mes), tareas, recordatorios con repetición, alertas, ubicaciones con
+  consentimiento explícito (una sola lectura, sin seguimiento), Mis documentos.
+
+### Panel (D)
+* Control horario: quién trabaja ahora, horas por persona, detalle con historial de cambios,
+  aprobar/rechazar correcciones.
+* Ubicaciones, tareas y calendario del equipo; edición de personas; configuración de empresa,
+  departamentos y registro de actividad; empresas (superadministrador).
+
+### Notificaciones, documentos e informes (E)
+* Comunicados, documentos privados, informes mensuales con CSV e impresión/PDF.
+
+### App instalable y sin conexión (F)
+* Manifiesto, iconos, service worker, aviso de instalación (Android/escritorio e
+  instrucciones para iPhone), página sin conexión y notificaciones push (Web Push + VAPID).
+
+### Seguridad y pruebas (G)
+* Cabeceras de seguridad; 60 pruebas automáticas (base de datos y unitarias).
+
+### Automatizaciones (H)
+* pg_cron: recordatorios (1 min), jornadas abiertas (15 min), tareas por vencer (5 min),
+  limpieza de avisos leídos (diaria) y disparo del envío push (1 min).
+
 ## [0.2.0] — 2026-12-24 · Fase B: acceso, empresas y permisos
 
 ### Añadido
