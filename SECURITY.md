@@ -15,12 +15,22 @@
 7. **Invitaciones:** token aleatorio de 128 bits ×2, guardado solo como hash, de un solo uso,
    con caducidad (máx. 30 días) y ligado al email invitado.
 8. **Auditoría** inmutable de acciones administrativas.
-9. **Ubicación:** nunca en segundo plano; el GPS del dispositivo exige consentimiento en el
+9. **Acceso (Fase B):** registro público desactivado (solo por invitación); contraseñas de
+   8–72 caracteres con letras y números; mensaje de error de acceso genérico (no revela si
+   el correo existe); la recuperación responde igual exista o no la cuenta; cambiar la
+   contraseña exige la actual; aviso por correo al cambiarla; redirecciones `next` limitadas
+   a rutas internas; empresa activa en cookie `httpOnly` validada contra las pertenencias.
+10. **Perfil:** el usuario solo puede modificar columnas no sensibles de su perfil
+   (privilegios por columna); el email se sincroniza desde Auth por trigger.
+11. **Clave secreta** (`SUPABASE_SECRET_KEY`): solo en `src/lib/supabase/admin.ts`
+   (`server-only`), para crear la cuenta al aceptar una invitación.
+12. **Ubicación:** nunca en segundo plano; el GPS del dispositivo exige consentimiento en el
    momento del registro (restricción en la base de datos).
 
 ## Pendiente (fases siguientes)
 
-* Política de contraseñas, verificación de email y límites de intentos en Supabase Auth (Fase B).
+* Doble factor (TOTP) opcional para administradores y revisión de límites de intentos
+  en el proyecto de producción.
 * Cabeceras de seguridad (CSP, HSTS, Referrer-Policy) y limitación de peticiones (Fase F/G).
 * Validación de archivos subidos y Storage privado con URLs firmadas (Fase E).
 * Copias de seguridad (Supabase Pro + PITR) y prueba de restauración documentada (Fase G).
