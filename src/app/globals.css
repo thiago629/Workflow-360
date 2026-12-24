@@ -1,0 +1,123 @@
+@import "tailwindcss";
+
+/* Modo oscuro controlado por clase en <html> (ver ThemeScript). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* =============================================================================
+   WORKFLOW 360 — Tokens de diseño
+   Paleta oficial: navy #101C32 · acción #2563EB · fondo #F4F6FA · blanco
+   éxito #16A37A · aviso #E69B35 · texto secundario #64748B · bordes #E2E8F0
+   ========================================================================== */
+:root {
+  --navy: #101c32;
+  --navy-800: #16243f;
+  --navy-700: #1e2f50;
+  --primary: #2563eb;
+  --primary-hover: #1d4ed8;
+  --primary-soft: #eaf1fe;
+  --success: #16a37a;
+  --success-soft: #e7f6f1;
+  --warning: #e69b35;
+  --warning-soft: #fdf3e6;
+  --danger: #dc2626;
+  --danger-soft: #fdecec;
+
+  --background: #f4f6fa;
+  --surface: #ffffff;
+  --surface-muted: #f8fafc;
+  --foreground: #0f172a;
+  --muted: #64748b;
+  --border: #e2e8f0;
+  --ring: rgb(37 99 235 / 0.35);
+
+  --shadow-card: 0 1px 2px rgb(16 28 50 / 0.04), 0 4px 16px rgb(16 28 50 / 0.04);
+  --shadow-pop: 0 8px 32px rgb(16 28 50 / 0.12);
+  color-scheme: light;
+}
+
+.dark {
+  --primary: #3b82f6;
+  --primary-hover: #60a5fa;
+  --primary-soft: rgb(59 130 246 / 0.14);
+  --success-soft: rgb(22 163 122 / 0.15);
+  --warning-soft: rgb(230 155 53 / 0.15);
+  --danger-soft: rgb(220 38 38 / 0.15);
+
+  --background: #0b1424;
+  --surface: #101c32;
+  --surface-muted: #16243f;
+  --foreground: #e8edf5;
+  --muted: #94a3b8;
+  --border: #22324f;
+  --ring: rgb(96 165 250 / 0.4);
+
+  --shadow-card: 0 1px 2px rgb(0 0 0 / 0.3);
+  --shadow-pop: 0 8px 32px rgb(0 0 0 / 0.45);
+  color-scheme: dark;
+}
+
+@theme inline {
+  --color-navy: var(--navy);
+  --color-navy-800: var(--navy-800);
+  --color-navy-700: var(--navy-700);
+  --color-primary: var(--primary);
+  --color-primary-hover: var(--primary-hover);
+  --color-primary-soft: var(--primary-soft);
+  --color-success: var(--success);
+  --color-success-soft: var(--success-soft);
+  --color-warning: var(--warning);
+  --color-warning-soft: var(--warning-soft);
+  --color-danger: var(--danger);
+  --color-danger-soft: var(--danger-soft);
+  --color-background: var(--background);
+  --color-surface: var(--surface);
+  --color-surface-muted: var(--surface-muted);
+  --color-foreground: var(--foreground);
+  --color-muted: var(--muted);
+  --color-border: var(--border);
+  --color-ring: var(--ring);
+
+  --font-sans: var(--font-inter), ui-sans-serif, system-ui, sans-serif;
+
+  --radius-card: 16px;
+  --radius-control: 12px;
+  --shadow-card: var(--shadow-card);
+  --shadow-pop: var(--shadow-pop);
+}
+
+@layer base {
+  * {
+    border-color: var(--border);
+  }
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-size-adjust: 100%;
+  }
+  body {
+    background: var(--background);
+    color: var(--foreground);
+    font-family: var(--font-sans);
+    font-feature-settings: "cv11", "ss01";
+    overflow-x: hidden;
+  }
+  :focus-visible {
+    outline: 2px solid var(--primary);
+    outline-offset: 2px;
+  }
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      transition-duration: 0.01ms !important;
+    }
+  }
+}
+
+/* Áreas seguras de iPhone (barra inferior de la app del trabajador). */
+@utility pb-safe {
+  padding-bottom: max(env(safe-area-inset-bottom), 0.75rem);
+}
+@utility pt-safe {
+  padding-top: env(safe-area-inset-top);
+}
