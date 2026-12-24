@@ -1,0 +1,82 @@
+import type { Metadata } from "next";
+import { Suspense } from "react";
+import { LogOut } from "lucide-react";
+import { CompanySwitcher } from "@/components/company-switcher";
+import { Card, CardHeader, buttonClass } from "@/components/ui/primitives";
+import { ThemeSwitcher } from "@/components/ui/theme";
+import { signOut } from "@/features/auth/actions";
+import { requireWorkerArea } from "@/lib/auth/guards";
+import { ROLE_LABELS } from "@/lib/roles";
+import { ChangePasswordForm, ProfileForm } from "./profile-forms";
+
+export const metadata: Metadata = { title: "Perfil" };
+
+export default function ProfilePage() {
+  return (
+    <>
+      <h1 className="mb-5 text-2xl font-bold tracking-tight">Perfil</h1>
+      <Suspense fallback={<div className="h-96 animate-pulse rounded-2xl bg-surface-muted" />}>
+        <Profile />
+      </Suspense>
+    </>
+  );
+}
+
+async function Profile() {
+  const ctx = await requireWorkerArea();
+  const initials = (ctx.fullName || ctx.email)
+    .split(/\s+/)
+    .slice(0, 2)
+    .map((p) => p[0]?.toUpperCase())
+    .join("");
+
+  return (
+    <div className="space-y-5">
+      <Card className="flex items-center gap-4">
+        <span className="grid size-14 shrink-0 place-items-center rounded-2xl bg-navy text-lg font-semibold text-white" aria-hidden>
+          {initials}
+        </span>
+        <div className="min-w-0">
+          <p className="truncate text-lg font-semibold">{ctx.fullName || ctx.email}</p>
+          <p className="truncate text-sm text-muted">{ctx.email}</p>
+        </div>
+      </Card>
+
+      <Card>
+        <CardHeader title="Datos personales" />
+        <ProfileForm fullName={ctx.fullName} email={ctx.email} />
+      </Card>
+
+      <Card>
+        <CardHeader
+          title="Empresa"
+          description={ctx.memberships.length > 1 ? "Cambia la empresa con la que estás trabajando." : undefined}
+        />
+        <CompanySwitcher
+          activeId={ctx.active.companyId}
+          options={ctx.memberships.map((m) => ({
+            companyId: m.companyId,
+            companyName: m.companyName,
+            roleLabel: ROLE_LABELS[m.role],
+          }))}
+        />
+      </Card>
+
+      <Card>
+        <CardHeader title="Apariencia" description="El tema se guarda en este dispositivo." />
+        <ThemeSwitcher />
+      </Card>
+
+      <Card>
+        <CardHeader title="Seguridad" description="Cambia tu contraseña de acceso." />
+        <ChangePasswordForm />
+      </Card>
+
+      <form action={signOut}>
+        <button type="submit" className={buttonClass("secondary", "md", "w-full text-danger")}>
+          <LogOut className="size-4" aria-hidden /> Cerrar sesión
+        </button>
+      </form>
+    </div>
+  );
+}

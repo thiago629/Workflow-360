@@ -36,6 +36,13 @@ Fuente de verdad: `supabase/migrations/*.sql` (nunca cambios manuales en producc
 | `review_correction(request, approve, comment)` | Responsable/admin (no el propio) | Aplica la corrección, deja revisión, auditoría y notificación |
 | `create_invitation(...)` | Admin | Devuelve el token una sola vez; respeta el límite del plan |
 | `accept_invitation(token)` | Usuario con el mismo email | Crea la pertenencia a la empresa |
+| `get_invitation_preview(token)` | Cualquiera con el enlace | Empresa, rol, email y estado (válida, caducada, usada, revocada) sin exponer otros datos |
+| `revoke_invitation(id)` | Admin | Anula una invitación pendiente; auditado |
+| `record_auth_event(action)` | Usuario autenticado | Deja `auth.login` / `auth.logout` en auditoría |
+| `complete_onboarding()` | Usuario autenticado | Marca la bienvenida como vista |
+
+Migraciones: `20261224000001_core_schema.sql` (esquema) y `20261224000002_access_flows.sql`
+(acceso: email en `profiles`, privilegios por columna, funciones anteriores).
 
 ## Conservación
 
@@ -51,5 +58,5 @@ npm run test:db
 ```
 
 Levanta PostgreSQL 17 en memoria con un `auth` compatible con Supabase, aplica las
-migraciones y comprueba 23 escenarios: aislamiento entre empresas, visibilidad por rol,
+migraciones y comprueba 28 escenarios: aislamiento entre empresas, visibilidad por rol,
 inmutabilidad del fichaje, idempotencia, correcciones, invitaciones, tareas y consentimiento.

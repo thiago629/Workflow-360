@@ -1,5 +1,6 @@
 import "server-only";
 import { createServerClient } from "@supabase/ssr";
+import { io } from "next/cache";
 import { cookies } from "next/headers";
 import { requirePublicEnv } from "@/lib/env";
 
@@ -10,6 +11,8 @@ import { requirePublicEnv } from "@/lib/env";
 export async function createClient() {
   const env = requirePublicEnv();
   const cookieStore = await cookies();
+  // El cliente lee la hora (caducidad del token): solo en tiempo de petición.
+  await io();
 
   return createServerClient(env.NEXT_PUBLIC_SUPABASE_URL, env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY, {
     cookies: {

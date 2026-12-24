@@ -25,7 +25,7 @@ export function Logo({ className, inverted = false }: { className?: string; inve
   return (
     <span className={cn("inline-flex items-center gap-2.5", className)}>
       <LogoMark />
-      <span className="flex flex-col leading-none">
+      <span className="flex flex-col whitespace-nowrap leading-none">
         <span className={cn("text-[15px] font-bold tracking-[0.08em]", inverted ? "text-white" : "text-foreground")}>
           WORKFLOW <span className="text-primary">360</span>
         </span>
