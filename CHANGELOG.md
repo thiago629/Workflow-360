@@ -1,5 +1,17 @@
 # Changelog
 
+## [0.4.1] — 2026-12-25 · Recuperación del doble factor
+
+### Añadido
+- Códigos de recuperación: 10 de un solo uso, para copiar o descargar; entrar con uno quita
+  el doble factor para volver a activarlo. Límite de 5 fallos cada 15 minutos.
+- Botón «Restablecer doble factor» en la ficha de cada persona (administradores), con
+  confirmación y auditoría.
+
+### Corregido
+- Tras quitar el doble factor, la sesión se renueva para no seguir pidiendo el código.
+- El logo de la página de doble factor ya no se solapa con «Volver».
+
 ## [0.4.0] — 2026-12-25 · Doble factor y cabeceras
 
 ### Añadido

@@ -6,6 +6,8 @@ import { ArrowLeft } from "lucide-react";
 import { PageSkeleton } from "@/components/ui/page-header";
 import { Badge, Card, CardHeader } from "@/components/ui/primitives";
 import { EmployeeForm } from "@/features/admin/admin-forms";
+import { ResetMfaButton } from "@/features/mfa/mfa-ui";
+import { createClient } from "@/lib/supabase/server";
 import { getDepartments, getTeam } from "@/features/team/queries";
 import { isUuid } from "@/lib/action-result";
 import { requireAdminArea } from "@/lib/auth/guards";
@@ -20,20 +22,34 @@ export default function EmployeePage(props: PageProps<"/admin/trabajadores/[id]"
         <ArrowLeft className="size-4" aria-hidden /> Trabajadores
       </Link>
       <Suspense fallback={<PageSkeleton />}>
-        <Employee params={props.params} />
+        <Employee params={props.params} searchParams={props.searchParams} />
       </Suspense>
     </div>
   );
 }
 
-async function Employee({ params }: { params: PageProps<"/admin/trabajadores/[id]">["params"] }) {
+async function Employee({
+  params,
+  searchParams,
+}: {
+  params: PageProps<"/admin/trabajadores/[id]">["params"];
+  searchParams: PageProps<"/admin/trabajadores/[id]">["searchParams"];
+}) {
   const { id } = await params;
+  const { mfa } = await searchParams;
   if (!isUuid(id)) notFound();
   const ctx = await requireAdminArea();
   const [team, departments] = await Promise.all([getTeam(ctx.active.companyId), getDepartments(ctx.active.companyId)]);
   const person = team.find((m) => m.employeeId === id);
   if (!person) notFound();
   const canEdit = ctx.active.role === "admin" || ctx.isSuperadmin;
+  const isSelf = person.userId === ctx.userId;
+  let mfaEnabled: boolean | null = null;
+  if (canEdit && person.userId && !isSelf) {
+    const supabase = await createClient();
+    const { data } = await supabase.rpc("employee_mfa_enabled", { p_employee_id: person.employeeId });
+    mfaEnabled = data === true;
+  }
   const managers = team.filter((m) => m.status === "active" && m.role !== "worker").map((m) => ({ id: m.employeeId, name: m.name }));
 
   return (
@@ -62,6 +78,25 @@ async function Employee({ params }: { params: PageProps<"/admin/trabajadores/[id
           </dl>
         )}
       </Card>
+      <div className="space-y-6">
+      {mfaEnabled !== null ? (
+        <Card>
+          <CardHeader
+            title="Doble factor"
+            description={mfaEnabled ? "Activado: entra con contraseña y un código de su móvil." : "No lo tiene activado."}
+          />
+          {mfa === "restablecido" && !mfaEnabled ? (
+            <p role="status" className="mb-3 rounded-xl bg-success-soft p-3 text-sm text-success">
+              Doble factor restablecido. La próxima vez entrará solo con su contraseña y podrá activarlo de nuevo.
+            </p>
+          ) : null}
+          {mfaEnabled ? (
+            <ResetMfaButton employeeId={person.employeeId} name={person.name} />
+          ) : (
+            <p className="text-sm text-muted">Puede activarlo desde su perfil, en «Verificación en dos pasos».</p>
+          )}
+        </Card>
+      ) : null}
       <Card>
         <CardHeader title="Accesos rápidos" />
         <ul className="space-y-2 text-sm font-medium">
@@ -71,6 +106,7 @@ async function Employee({ params }: { params: PageProps<"/admin/trabajadores/[id
           <li><Link className="text-primary hover:underline" href={`/admin/documentos?persona=${person.employeeId}`}>Documentos</Link></li>
         </ul>
       </Card>
+      </div>
     </div>
   );
 }
