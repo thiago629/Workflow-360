@@ -7,12 +7,15 @@ const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "";
 /**
  * Política de seguridad de contenido.
  * - Solo scripts propios; sin eval en producción; sin objetos; no se puede incrustar en iframes.
- * - 'unsafe-inline' en scripts es necesario porque las páginas se prerenderizan (cacheComponents)
- *   y Next.js inserta scripts en línea sin nonce. Ver SECURITY.md (mejora pendiente: SRI/nonces).
+ * - 'unsafe-inline' en scripts es necesario porque las páginas se prerenderizan (cacheComponents):
+ *   los nonces no son compatibles con el prerenderizado parcial (ver la guía de CSP de Next.js).
+ *   Para compensar: atributos de evento en línea (onclick="…") bloqueados con script-src-attr 'none'
+ *   y SRI, que añade el hash de cada archivo JavaScript para que el navegador rechace uno modificado.
  */
 const csp = [
   "default-src 'self'",
   `script-src 'self' 'unsafe-inline'${isDev ? " 'unsafe-eval'" : ""}`,
+  "script-src-attr 'none'",
   "style-src 'self' 'unsafe-inline'",
   "img-src 'self' blob: data:",
   "font-src 'self'",
@@ -23,6 +26,7 @@ const csp = [
   "base-uri 'self'",
   "form-action 'self'",
   "frame-ancestors 'none'",
+  "frame-src 'none'",
   ...(appUrl.startsWith("https://") ? ["upgrade-insecure-requests"] : []),
 ].join("; ");
 
@@ -43,6 +47,8 @@ const nextConfig: NextConfig = {
   experimental: {
     // Documentos de hasta 4 MB (+ margen del formulario). Vercel admite 4,5 MB por petición.
     serverActions: { bodySizeLimit: "4.4mb" },
+    // Subresource Integrity: hash sha256 en los scripts generados (experimental en Next.js).
+    sri: { algorithm: "sha256" },
   },
   async headers() {
     return [

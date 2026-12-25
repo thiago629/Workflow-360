@@ -34,19 +34,25 @@ const companySchema = z.object({
     .refine((v) => v === "" || /^[A-Z0-9-]{8,15}$/.test(v), "CIF/NIF no válido"),
   timezone: z.enum(TIMEZONES, { error: "Zona horaria no válida" }),
   openSessionHours: z.coerce.number().int().min(4, "Entre 4 y 24 horas").max(24, "Entre 4 y 24 horas"),
+  requireMfa: z.enum(["on", ""]),
 });
 
 export async function updateCompany(_prev: FormState, formData: FormData): Promise<FormState> {
   const ctx = await adminContext();
   if (!ctx) return { ok: false, message: "Solo un administrador puede cambiar los datos de la empresa." };
-  const raw = Object.fromEntries(["name", "legalName", "taxId", "timezone", "openSessionHours"].map((k) => [k, String(formData.get(k) ?? "")]));
+  const raw = Object.fromEntries(["name", "legalName", "taxId", "timezone", "openSessionHours", "requireMfa"].map((k) => [k, String(formData.get(k) ?? "")]));
   const parsed = companySchema.safeParse(raw);
   if (!parsed.success) return { ok: false, fieldErrors: fieldErrorsFrom(parsed.error), values: raw };
 
+  if (parsed.data.requireMfa === "on" && !ctx.mfa.enabled) {
+    return { ok: false, fieldErrors: { requireMfa: "Activa primero tu propio doble factor." }, values: raw };
+  }
   const supabase = await createClient();
   const { data: current, error: readError } = await supabase.from("companies").select("settings").eq("id", ctx.active.companyId).single();
   if (readError) return { ok: false, message: "No se pudo leer la empresa.", values: raw };
-  const settings = { ...(current.settings as Record<string, unknown>), open_session_alert_hours: parsed.data.openSessionHours };
+  const settings = { ...(current.settings as Record<string, unknown>), open_session_alert_hours: parsed.data.openSessionHours,
+    require_mfa_admins: parsed.data.requireMfa === "on",
+  };
 
   const { error } = await supabase
     .from("companies")

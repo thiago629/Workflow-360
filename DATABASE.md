@@ -61,6 +61,8 @@ Migraciones (en orden):
 6. `…06_documents_automations.sql` — tabla `documents` + bucket privado, automatizaciones, cola push.
 7. `…07_report_audit.sql` — auditoría de exportaciones.
 8. `…08_push_dispatch.sql` — pg_net + Vault para disparar el envío push (si están disponibles).
+9. `…09_mfa.sql` — `mfa_ok()`: permisos de administrador solo con sesión `aal2` si hay doble
+   factor; auditoría de altas y bajas de factores; evento `auth.mfa_verified`.
 
 ## Conservación
 
@@ -78,5 +80,5 @@ npm run test:db
 Levanta PostgreSQL 17 en memoria con un `auth` compatible con Supabase, aplica las
 migraciones y comprueba los escenarios de seguridad: aislamiento entre empresas, visibilidad
 por rol, inmutabilidad del fichaje, idempotencia, correcciones, invitaciones, tareas,
-consentimiento, documentos, comunicados, último administrador, automatizaciones y auditoría.
-`npm test` ejecuta además las pruebas unitarias (zonas horarias, CSV): 60 en total.
+consentimiento, documentos, comunicados, último administrador, automatizaciones, auditoría y
+doble factor. `npm test` ejecuta además las pruebas unitarias (zonas horarias, CSV): 66 en total.

@@ -40,6 +40,9 @@ const ACTION_LABELS: Record<string, string> = {
   "documents.delete": "Documento borrado",
   "auth.login": "Inicio de sesión",
   "auth.logout": "Cierre de sesión",
+  "auth.mfa_enabled": "Doble factor activado",
+  "auth.mfa_disabled": "Doble factor desactivado",
+  "auth.mfa_verified": "Inicio de sesión con doble factor",
 };
 
 async function Settings() {
@@ -80,6 +83,7 @@ async function Settings() {
             taxId: company.tax_id ?? "",
             timezone: company.timezone,
             openSessionHours: Number(settings.open_session_alert_hours ?? 12),
+            requireMfa: settings.require_mfa_admins === true,
           }}
         />
       </Card>

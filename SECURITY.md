@@ -51,11 +51,39 @@
 * La clave secreta de Supabase solo se usa en servidor para: crear cuentas invitadas,
   deshacer un documento cuya subida falló, y la cola de notificaciones push.
 
+## Doble factor y cabeceras (0.4.0)
+
+* **Doble factor (TOTP)** con app de autenticación (Google/Microsoft Authenticator…), para
+  cualquier persona desde *Perfil → Verificación en dos pasos*. No usa correo ni SMS.
+  * Con un factor verificado, la app exige el código al entrar (`/verificar`) antes de
+    cualquier página protegida.
+  * En la base de datos (`mfa_ok()`): los permisos de **administrador y superadministrador**
+    de quien tiene factor solo valen con sesión verificada (`aal2`). Con solo la contraseña,
+    ni siquiera desde la API se ve o modifica nada de la empresa. Comprobado con pruebas
+    automáticas y contra Supabase local.
+  * Cada empresa puede **exigirlo a sus administradores** (*Configuración*): sin factor no
+    entran al panel, y no pueden desactivarlo mientras la empresa lo exija. Para activarlo
+    hay que tenerlo uno mismo antes.
+  * Altas y bajas de factores quedan en auditoría (disparador en `auth.mfa_factors`).
+  * Si alguien pierde el móvil, por ahora lo restablece un técnico borrando su factor en
+    Supabase (*Authentication → Users*). Pendiente: códigos de recuperación.
+* **Límite de intentos**: lo aplica Supabase Auth (inicio de sesión y códigos, por IP).
+  Comprobado en local que **no limita** porque no hay proxy delante
+  (`GOTRUE_RATE_LIMIT_HEADER` sin definir): se aceptaron 60 códigos erróneos seguidos.
+  **Antes de producción hay que comprobarlo en Supabase cloud** (probar códigos erróneos y
+  ver que responde 429).
+* **CSP**: los nonces no son compatibles con el prerenderizado parcial que usa la app
+  (`cacheComponents`), por eso `'unsafe-inline'` sigue en `script-src`. Añadido:
+  `script-src-attr 'none'` (bloquea `onclick="…"` y similares), `frame-src 'none'` y
+  **SRI** (`experimental.sri`): los scripts del framework llevan hash sha256 y el navegador
+  rechaza uno modificado. Comprobado en build de producción: hidratación y navegación sin
+  errores de CSP ni de integridad.
+
 ## Pendiente
 
-* Doble factor (TOTP) opcional para administradores y revisión de límites de intentos
-  en el proyecto de producción; limitación de peticiones en las rutas públicas.
-* CSP con nonces o SRI para quitar `'unsafe-inline'`.
+* Confirmar el límite de intentos en Supabase cloud; limitación de peticiones en las rutas
+  públicas propias (necesita un almacén compartido, p. ej. Upstash, en Vercel).
+* Códigos de recuperación del doble factor y restablecimiento desde el panel.
 * Copias de seguridad (Supabase Pro + PITR) y prueba de restauración documentada (Fase G).
 * Revisión jurídica RGPD/LOPDGDD, registro horario y geolocalización **antes de usar con
   trabajadores reales**. Este software aporta herramientas técnicas; no certifica cumplimiento.
