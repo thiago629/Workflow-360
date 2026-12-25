@@ -43,6 +43,7 @@ npm run dev                 # http://localhost:3000
    `pg_cron` y `pg_net` **antes** para que se programen las automatizaciones.
 4. Configurar SMTP propio (`SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `SMTP_FROM`)
    y, en Auth, desactivar el registro público y usar las plantillas de `supabase/templates/`.
+   En *Authentication → Multi-Factor* activar **TOTP** (en local ya está en `supabase/config.jsonc`).
 5. Generar claves VAPID nuevas (`npx web-push generate-vapid-keys`) y un `CRON_SECRET`
    largo; ponerlos en las variables del servidor (Vercel) y ejecutar
    `PUSH_DISPATCH_URL=https://tu-dominio/api/cron/push npm run push:configure` con las

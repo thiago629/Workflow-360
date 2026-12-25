@@ -1,5 +1,20 @@
 # Changelog
 
+## [0.4.0] — 2026-12-25 · Doble factor y cabeceras
+
+### Añadido
+- Verificación en dos pasos (TOTP) con app de autenticación: activar con QR, pedir el código
+  al entrar, desactivar. Enlaces en el perfil y en el panel.
+- Opción por empresa para exigir el doble factor a los administradores.
+- En la base de datos, los permisos de administrador exigen sesión verificada si la persona
+  tiene doble factor; auditoría de altas, bajas y verificaciones.
+- CSP con `script-src-attr 'none'` y `frame-src 'none'`; SRI en los scripts.
+
+### Comprobado
+- 66 pruebas, tipos, lint y build. Flujo completo en el navegador con cuentas ficticias.
+- En Supabase local no hay límite de intentos de código (sin proxy): pendiente comprobarlo
+  en la nube antes de producción.
+
 ## [0.3.0] — 2026-12-24 · Fases C–H
 
 ### Trabajador (C)

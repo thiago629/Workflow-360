@@ -22,9 +22,18 @@ create table auth.users (
 create function auth.uid() returns uuid language sql stable as $$
   select nullif(nullif(current_setting('request.jwt.claims', true), '')::jsonb ->> 'sub', '')::uuid
 $$;
+create function auth.jwt() returns jsonb language sql stable as $$
+  select coalesce(nullif(current_setting('request.jwt.claims', true), '')::jsonb, '{}'::jsonb)
+$$;
+create table auth.mfa_factors (
+  id uuid primary key default gen_random_uuid(),
+  user_id uuid not null references auth.users(id) on delete cascade,
+  factor_type text not null default 'totp',
+  status text not null default 'unverified'
+);
 grant usage on schema auth to anon, authenticated;
 grant usage on schema public to anon, authenticated;
-grant execute on function auth.uid() to anon, authenticated;
+grant execute on function auth.uid(), auth.jwt() to anon, authenticated;
 `;
 
 export async function createDb() {
@@ -40,9 +49,9 @@ export async function createDb() {
 export type Db = Awaited<ReturnType<typeof createDb>>;
 
 /** Ejecuta `fn` como un usuario autenticado concreto (RLS activo). */
-export async function asUser<T>(db: Db, userId: string, fn: () => Promise<T>): Promise<T> {
+export async function asUser<T>(db: Db, userId: string, fn: () => Promise<T>, aal: "aal1" | "aal2" = "aal1"): Promise<T> {
   await db.exec(
-    `select set_config('request.jwt.claims', '${JSON.stringify({ sub: userId, role: "authenticated" })}', false);
+    `select set_config('request.jwt.claims', '${JSON.stringify({ sub: userId, role: "authenticated", aal })}', false);
      set role authenticated;`,
   );
   try {

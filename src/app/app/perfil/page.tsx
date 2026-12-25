@@ -100,6 +100,10 @@ async function Profile() {
       <Card>
         <CardHeader title="Seguridad" description="Cambia tu contraseña de acceso." />
         <ChangePasswordForm />
+        <Link href="/doble-factor" className="mt-4 flex items-center justify-between rounded-xl border px-4 py-3 text-sm font-medium hover:bg-surface-muted">
+          Verificación en dos pasos
+          <span className={ctx.mfa.enabled ? "text-success" : "text-muted"}>{ctx.mfa.enabled ? "Activada" : "Desactivada"}</span>
+        </Link>
       </Card>
 
       <form action={signOut}>

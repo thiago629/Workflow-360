@@ -2,7 +2,7 @@ import { createServerClient } from "@supabase/ssr";
 import { NextResponse, type NextRequest } from "next/server";
 
 /** Rutas que requieren sesión. La autorización real la hace RLS en la base de datos. */
-const PROTECTED_PREFIXES = ["/app", "/admin", "/documentos"];
+const PROTECTED_PREFIXES = ["/app", "/admin", "/documentos", "/doble-factor", "/verificar"];
 
 export async function proxy(request: NextRequest) {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
@@ -37,6 +37,18 @@ export async function proxy(request: NextRequest) {
     const login = new URL("/login", request.url);
     login.searchParams.set("next", request.nextUrl.pathname);
     return NextResponse.redirect(login);
+  }
+
+  // Doble factor: con un factor verificado, la sesión debe estar verificada (aal2) para entrar.
+  if (isProtected && data?.claims?.aal !== "aal2" && !request.nextUrl.pathname.startsWith("/verificar")) {
+    const { data: aal } = await supabase.auth.mfa.getAuthenticatorAssuranceLevel();
+    if (aal?.nextLevel === "aal2" && aal.currentLevel !== "aal2") {
+      const verify = new URL("/verificar", request.url);
+      verify.searchParams.set("next", request.nextUrl.pathname);
+      const redirect = NextResponse.redirect(verify);
+      for (const c of response.cookies.getAll()) redirect.cookies.set(c);
+      return redirect;
+    }
   }
   return response;
 }

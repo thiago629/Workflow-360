@@ -1,6 +1,6 @@
 import Link from "next/link";
 import { Suspense } from "react";
-import { LogOut, Smartphone } from "lucide-react";
+import { LogOut, ShieldCheck, Smartphone } from "lucide-react";
 import { Logo, LogoMark } from "@/components/brand/logo";
 import { CompanySwitcher } from "@/components/company-switcher";
 import { signOut } from "@/features/auth/actions";
@@ -81,6 +81,9 @@ async function SidebarUser() {
           <Smartphone className="size-[18px]" aria-hidden /> Mi espacio de trabajador
         </Link>
       ) : null}
+      <Link href="/doble-factor" className="flex items-center gap-3 rounded-xl px-3 py-2.5 text-sm font-medium text-white/65 hover:bg-white/5 hover:text-white">
+        <ShieldCheck className="size-[18px]" aria-hidden /> Doble factor {ctx.mfa.enabled ? "· activado" : ""}
+      </Link>
       <div className="flex items-center gap-3 px-3 py-2">
         <span className="grid size-9 shrink-0 place-items-center rounded-xl bg-white/10 text-sm font-semibold text-white" aria-hidden>
           {(ctx.fullName || ctx.email)[0]?.toUpperCase()}

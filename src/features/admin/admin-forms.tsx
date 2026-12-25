@@ -35,7 +35,7 @@ function TimezoneSelect({ value, error }: { value?: string; error?: string }) {
 export function CompanyForm({
   initial,
 }: {
-  initial: { name: string; legalName: string; taxId: string; timezone: string; openSessionHours: number };
+  initial: { name: string; legalName: string; taxId: string; timezone: string; openSessionHours: number; requireMfa: boolean };
 }) {
   const [state, action] = useActionState<FormState, FormData>(updateCompany, {});
   const v = state.values ?? {};
@@ -60,6 +60,19 @@ export function CompanyForm({
           hint="Se avisa a la persona y a su responsable si olvida cerrar la jornada."
         />
       </div>
+      <label className="flex items-start gap-3 rounded-xl border p-3 text-sm">
+        <input
+          type="checkbox"
+          name="requireMfa"
+          defaultChecked={v.requireMfa !== undefined ? v.requireMfa === "on" : initial.requireMfa}
+          className="mt-0.5 size-4 accent-[var(--color-primary)]"
+        />
+        <span>
+          <strong className="font-medium">Exigir doble factor a los administradores</strong>
+          <span className="block text-muted">No podrán usar el panel hasta activarlo. Debes tenerlo activado tú primero.</span>
+          {fe.requireMfa ? <span className="block font-medium text-danger">{fe.requireMfa}</span> : null}
+        </span>
+      </label>
       <SubmitButton pendingLabel="Guardando…">Guardar cambios</SubmitButton>
     </form>
   );
