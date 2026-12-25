@@ -43,6 +43,10 @@ const ACTION_LABELS: Record<string, string> = {
   "auth.mfa_enabled": "Doble factor activado",
   "auth.mfa_disabled": "Doble factor desactivado",
   "auth.mfa_verified": "Inicio de sesión con doble factor",
+  "auth.mfa_reset": "Doble factor restablecido por un administrador",
+  "auth.mfa_recovery_generated": "Códigos de recuperación generados",
+  "auth.mfa_recovery_used": "Entrada con código de recuperación",
+  "auth.mfa_recovery_failed": "Código de recuperación incorrecto",
 };
 
 async function Settings() {

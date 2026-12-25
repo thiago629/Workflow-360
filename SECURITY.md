@@ -65,8 +65,14 @@
     entran al panel, y no pueden desactivarlo mientras la empresa lo exija. Para activarlo
     hay que tenerlo uno mismo antes.
   * Altas y bajas de factores quedan en auditoría (disparador en `auth.mfa_factors`).
-  * Si alguien pierde el móvil, por ahora lo restablece un técnico borrando su factor en
-    Supabase (*Authentication → Users*). Pendiente: códigos de recuperación.
+  * **Códigos de recuperación** (propios: Supabase aún no los ofrece a los proyectos): 10
+    códigos de un solo uso (64 bits cada uno), guardados como hash sha256 con sal; solo se
+    muestran al generarlos y generar nuevos anula los anteriores. Exige sesión `aal2`.
+    Usar uno quita el doble factor para volver a activarlo. Límite propio en la base de
+    datos: 5 fallos cada 15 minutos por cuenta (este sí funciona también en local).
+  * **Restablecer desde el panel** (móvil perdido): solo un administrador de la empresa,
+    nunca para sí mismo; a un superadministrador solo lo restablece otro. Pide
+    confirmación, queda en auditoría y borra también sus códigos de recuperación.
 * **Límite de intentos**: lo aplica Supabase Auth (inicio de sesión y códigos, por IP).
   Comprobado en local que **no limita** porque no hay proxy delante
   (`GOTRUE_RATE_LIMIT_HEADER` sin definir): se aceptaron 60 códigos erróneos seguidos.
@@ -83,7 +89,6 @@
 
 * Confirmar el límite de intentos en Supabase cloud; limitación de peticiones en las rutas
   públicas propias (necesita un almacén compartido, p. ej. Upstash, en Vercel).
-* Códigos de recuperación del doble factor y restablecimiento desde el panel.
 * Copias de seguridad (Supabase Pro + PITR) y prueba de restauración documentada (Fase G).
 * Revisión jurídica RGPD/LOPDGDD, registro horario y geolocalización **antes de usar con
   trabajadores reales**. Este software aporta herramientas técnicas; no certifica cumplimiento.

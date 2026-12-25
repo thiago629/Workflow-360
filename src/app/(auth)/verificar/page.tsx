@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { VerifyForm } from "@/features/mfa/mfa-ui";
+import { ContinueWithoutMfa, VerifyForm } from "@/features/mfa/mfa-ui";
+import { createClient } from "@/lib/supabase/server";
 import { signOut } from "@/features/auth/actions";
 import { safeNextPath } from "@/lib/validation";
 
@@ -28,5 +29,9 @@ export default function VerifyPage(props: PageProps<"/verificar">) {
 
 async function VerifyWithNext({ searchParams }: { searchParams: PageProps<"/verificar">["searchParams"] }) {
   const { next } = await searchParams;
-  return <VerifyForm next={safeNextPath(next) ?? "/"} />;
+  const target = safeNextPath(next) ?? "/";
+  const supabase = await createClient();
+  const { data } = await supabase.auth.mfa.listFactors();
+  if (!data?.totp.some((f) => f.status === "verified")) return <ContinueWithoutMfa next={target} />;
+  return <VerifyForm next={target} />;
 }

@@ -63,6 +63,8 @@ Migraciones (en orden):
 8. `…08_push_dispatch.sql` — pg_net + Vault para disparar el envío push (si están disponibles).
 9. `…09_mfa.sql` — `mfa_ok()`: permisos de administrador solo con sesión `aal2` si hay doble
    factor; auditoría de altas y bajas de factores; evento `auth.mfa_verified`.
+10. `…10_mfa_recovery.sql` — códigos de recuperación (hash con sal, un solo uso, 5 fallos /
+   15 min) y autorización para que un administrador restablezca el doble factor.
 
 ## Conservación
 
@@ -81,4 +83,5 @@ Levanta PostgreSQL 17 en memoria con un `auth` compatible con Supabase, aplica l
 migraciones y comprueba los escenarios de seguridad: aislamiento entre empresas, visibilidad
 por rol, inmutabilidad del fichaje, idempotencia, correcciones, invitaciones, tareas,
 consentimiento, documentos, comunicados, último administrador, automatizaciones, auditoría y
-doble factor. `npm test` ejecuta además las pruebas unitarias (zonas horarias, CSV): 66 en total.
+doble factor y su recuperación. `npm test` ejecuta además las pruebas unitarias (zonas horarias,
+CSV): 76 en total.
