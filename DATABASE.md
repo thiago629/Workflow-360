@@ -40,9 +40,27 @@ Fuente de verdad: `supabase/migrations/*.sql` (nunca cambios manuales en producc
 | `revoke_invitation(id)` | Admin | Anula una invitación pendiente; auditado |
 | `record_auth_event(action)` | Usuario autenticado | Deja `auth.login` / `auth.logout` en auditoría |
 | `complete_onboarding()` | Usuario autenticado | Marca la bienvenida como vista |
+| `mark_all_notifications_read()` | Usuario autenticado | Marca como leídos solo sus avisos |
+| `send_announcement(company, title, body?, role?)` | Admin (empresa) / responsable (su equipo) | Comunicado como aviso; auditado |
+| `record_report_export(company, period, rows, employee?)` | Admin / responsable | Deja constancia de una exportación |
+| `dispatch_due_reminders()` | Solo `service_role` (pg_cron, cada minuto) | Convierte recordatorios vencidos en avisos y programa el siguiente |
+| `notify_open_sessions()` | Solo `service_role` (cada 15 min) | Avisa de jornadas abiertas más horas de las configuradas (12 por defecto) |
+| `notify_due_tasks()` | Solo `service_role` (cada 5 min) | Avisa de tareas que vencen en la próxima hora |
+| `purge_old_notifications()` | Solo `service_role` (diario) | Borra avisos **leídos** de más de 180 días (nunca registros horarios) |
+| `claim_push_batch(limit)` | Solo `service_role` | Entrega cada aviso pendiente de push una sola vez |
+| `configure_push_dispatch(url, secret)` | Solo `service_role` | Guarda en Vault la URL y el secreto que usa pg_cron |
 
-Migraciones: `20261224000001_core_schema.sql` (esquema) y `20261224000002_access_flows.sql`
-(acceso: email en `profiles`, privilegios por columna, funciones anteriores).
+Migraciones (en orden):
+
+1. `…01_core_schema.sql` — esquema, RLS, fichaje.
+2. `…02_access_flows.sql` — acceso, invitaciones, privilegios por columna.
+3. `…03_worker_features.sql` — correcciones (una pendiente por jornada, avisos), recordatorios.
+4. `…04_scheduler.sql` — pg_cron para recordatorios.
+5. `…05_admin.sql` — auditoría automática con antes/después, regla del último administrador,
+   columnas editables de empresas y personas, comunicados.
+6. `…06_documents_automations.sql` — tabla `documents` + bucket privado, automatizaciones, cola push.
+7. `…07_report_audit.sql` — auditoría de exportaciones.
+8. `…08_push_dispatch.sql` — pg_net + Vault para disparar el envío push (si están disponibles).
 
 ## Conservación
 
@@ -58,5 +76,7 @@ npm run test:db
 ```
 
 Levanta PostgreSQL 17 en memoria con un `auth` compatible con Supabase, aplica las
-migraciones y comprueba 28 escenarios: aislamiento entre empresas, visibilidad por rol,
-inmutabilidad del fichaje, idempotencia, correcciones, invitaciones, tareas y consentimiento.
+migraciones y comprueba los escenarios de seguridad: aislamiento entre empresas, visibilidad
+por rol, inmutabilidad del fichaje, idempotencia, correcciones, invitaciones, tareas,
+consentimiento, documentos, comunicados, último administrador, automatizaciones y auditoría.
+`npm test` ejecuta además las pruebas unitarias (zonas horarias, CSV): 60 en total.

@@ -1,7 +1,9 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
-import { LogOut } from "lucide-react";
+import Link from "next/link";
+import { Download, FileText, LogOut, MapPin } from "lucide-react";
 import { CompanySwitcher } from "@/components/company-switcher";
+import { InstallPrompt, PushToggle } from "@/components/pwa";
 import { Card, CardHeader, buttonClass } from "@/components/ui/primitives";
 import { ThemeSwitcher } from "@/components/ui/theme";
 import { signOut } from "@/features/auth/actions";
@@ -60,6 +62,34 @@ async function Profile() {
             roleLabel: ROLE_LABELS[m.role],
           }))}
         />
+      </Card>
+
+      <InstallPrompt />
+
+      <Card>
+        <CardHeader title="Notificaciones en el móvil" description="Avisos de tareas, recordatorios y correcciones aunque no tengas la app abierta." />
+        <PushToggle />
+      </Card>
+
+      <Card>
+        <CardHeader title="Mis datos" description="Tienes derecho a acceder a tus registros y documentos." />
+        <ul className="divide-y text-sm font-medium">
+          <li>
+            <Link href="/app/documentos" className="flex items-center gap-3 py-3 hover:text-primary">
+              <FileText className="size-4 text-muted" aria-hidden /> Mis documentos
+            </Link>
+          </li>
+          <li>
+            <Link href="/app/ubicaciones" className="flex items-center gap-3 py-3 hover:text-primary">
+              <MapPin className="size-4 text-muted" aria-hidden /> Mis ubicaciones
+            </Link>
+          </li>
+          <li>
+            <a href="/app/jornada/csv" className="flex items-center gap-3 py-3 hover:text-primary">
+              <Download className="size-4 text-muted" aria-hidden /> Descargar mi registro horario de este mes (CSV)
+            </a>
+          </li>
+        </ul>
       </Card>
 
       <Card>

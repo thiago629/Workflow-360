@@ -1,5 +1,6 @@
 import type { Metadata, Viewport } from "next";
 import { Inter } from "next/font/google";
+import { ServiceWorkerRegister } from "@/components/pwa";
 import { themeInitScript } from "@/components/ui/theme";
 import "./globals.css";
 
@@ -10,6 +11,8 @@ export const metadata: Metadata = {
   description: "Una plataforma. Todas tus empresas. Todo organizado.",
   applicationName: "WORKFLOW 360",
   robots: { index: false, follow: false },
+  appleWebApp: { capable: true, title: "Workflow 360", statusBarStyle: "black-translucent" },
+  icons: { icon: "/icons/icon-192.png", apple: "/icons/apple-touch-icon.png" },
 };
 
 export const viewport: Viewport = {
@@ -28,7 +31,10 @@ export default function RootLayout({ children }: LayoutProps<"/">) {
       <head>
         <script dangerouslySetInnerHTML={{ __html: themeInitScript }} />
       </head>
-      <body className="flex min-h-full flex-col">{children}</body>
+      <body className="flex min-h-full flex-col">
+        {children}
+        <ServiceWorkerRegister />
+      </body>
     </html>
   );
 }

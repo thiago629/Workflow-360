@@ -1,4 +1,5 @@
 import type { Metadata } from "next";
+import Link from "next/link";
 import { Suspense } from "react";
 import { Clock, Users, X } from "lucide-react";
 import { Badge, Card, CardHeader } from "@/components/ui/primitives";
@@ -96,7 +97,9 @@ async function Workers() {
                   return (
                     <tr key={e.id} className="transition-colors hover:bg-surface-muted/60">
                       <td className="px-5 py-3">
-                        <p className="font-medium">{p?.full_name || "Sin nombre"}</p>
+                        <Link href={`/admin/trabajadores/${e.id}`} className="font-medium hover:text-primary hover:underline">
+                          {p?.full_name || "Sin nombre"}
+                        </Link>
                         <p className="text-xs text-muted">{p?.email}{e.job_title ? ` · ${e.job_title}` : ""}</p>
                       </td>
                       <td className="px-3 py-3">{ROLE_LABELS[e.role]}</td>

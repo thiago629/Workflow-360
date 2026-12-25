@@ -11,7 +11,9 @@
     "typecheck": "tsc --noEmit",
     "test:db": "vitest run tests/db",
     "seed:dev": "node --env-file=.env.local scripts/seed-dev.mts",
-    "db:reset": "supabase db reset"
+    "db:reset": "supabase db reset",
+    "push:configure": "node --env-file=.env.local scripts/configure-push.mts",
+    "icons": "node scripts/make-icons.mjs"
   },
   "dependencies": {
     "@supabase/ssr": "^0.12.7",
@@ -24,6 +26,7 @@
     "react-dom": "19.3.1",
     "server-only": "^0.0.1",
     "tailwind-merge": "^3.7.3",
+    "web-push": "^3.6.7",
     "zod": "^4.6.7"
   },
   "devDependencies": {
@@ -33,6 +36,7 @@
     "@types/nodemailer": "^8.0.2",
     "@types/react": "^19",
     "@types/react-dom": "^19",
+    "@types/web-push": "^3.6.4",
     "eslint": "^10",
     "eslint-config-next": "16.5.3",
     "supabase": "^3.8.0",

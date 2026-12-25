@@ -12,6 +12,7 @@ export type Membership = {
   employeeId: string | null; // null: superadmin sin ficha en esa empresa
   companyId: string;
   companyName: string;
+  timezone: string;
   role: CompanyRole;
 };
 
@@ -28,7 +29,7 @@ export type SessionContext = {
 type EmployeeRow = {
   id: string;
   role: CompanyRole;
-  company: { id: string; name: string; status: string } | null;
+  company: { id: string; name: string; status: string; timezone: string } | null;
 };
 
 /**
@@ -45,7 +46,7 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
     supabase.from("profiles").select("full_name, email, onboarding_completed_at").eq("id", userId).maybeSingle(),
     supabase
       .from("employees")
-      .select("id, role, company:companies(id, name, status)")
+      .select("id, role, company:companies(id, name, status, timezone)")
       .eq("user_id", userId)
       .eq("status", "active")
       .returns<EmployeeRow[]>(),
@@ -55,13 +56,13 @@ export const getSessionContext = cache(async (): Promise<SessionContext | null> 
   const isSuperadmin = Boolean(adminRes.data);
   const memberships: Membership[] = (employeesRes.data ?? [])
     .filter((e) => e.company && e.company.status === "active")
-    .map((e) => ({ employeeId: e.id, companyId: e.company!.id, companyName: e.company!.name, role: e.role }));
+    .map((e) => ({ employeeId: e.id, companyId: e.company!.id, companyName: e.company!.name, timezone: e.company!.timezone, role: e.role }));
 
   if (isSuperadmin) {
-    const { data: companies } = await supabase.from("companies").select("id, name").order("name");
+    const { data: companies } = await supabase.from("companies").select("id, name, timezone").order("name");
     for (const c of companies ?? []) {
       if (!memberships.some((m) => m.companyId === c.id)) {
-        memberships.push({ employeeId: null, companyId: c.id, companyName: c.name, role: "admin" });
+        memberships.push({ employeeId: null, companyId: c.id, companyName: c.name, timezone: c.timezone, role: "admin" });
       }
     }
   }

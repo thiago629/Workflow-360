@@ -27,12 +27,35 @@
 12. **Ubicación:** nunca en segundo plano; el GPS del dispositivo exige consentimiento en el
    momento del registro (restricción en la base de datos).
 
-## Pendiente (fases siguientes)
+## Añadido en las fases C–H
+
+* **Cabeceras** (`next.config.ts`): CSP (solo scripts propios, sin `eval` en producción,
+  `frame-ancestors 'none'`, `object-src 'none'`), HSTS, `nosniff`, `X-Frame-Options`,
+  `Referrer-Policy` y `Permissions-Policy` (ubicación solo desde la propia app; cámara y
+  micrófono desactivados). `script-src` incluye `'unsafe-inline'` porque las páginas se
+  prerenderizan y Next.js inserta scripts sin nonce: mejora pendiente (SRI o nonces).
+* **Documentos**: bucket privado, ruta obligatoria `empresa/…`, tipo comprobado por la firma
+  real del archivo (no por la extensión), máximo 4 MB, descarga solo mediante URL firmada de
+  60 s tras comprobar el acceso con RLS. Subir: admin o responsable de esa persona.
+* **Exportaciones CSV**: celdas que empiezan por `= + - @` se neutralizan (inyección de
+  fórmulas). Cada exportación del panel queda en auditoría. `log_audit` no es invocable por
+  los usuarios (no se pueden falsificar entradas).
+* **Push**: la clave VAPID privada solo está en el servidor; `/api/cron/push` exige
+  `Authorization: Bearer CRON_SECRET` (comparación en tiempo constante). La URL y el secreto
+  que usa pg_cron están cifrados en Supabase Vault.
+* **Service worker**: no guarda en caché páginas con datos personales ni peticiones POST;
+  sin conexión muestra una página que explica que no se puede fichar.
+* **Panel**: el último administrador activo no puede quitarse el rol ni desactivarse; solo
+  el superadministrador activa o desactiva empresas; cambios de empresa, departamentos y
+  personas quedan auditados con valor anterior y nuevo.
+* La clave secreta de Supabase solo se usa en servidor para: crear cuentas invitadas,
+  deshacer un documento cuya subida falló, y la cola de notificaciones push.
+
+## Pendiente
 
 * Doble factor (TOTP) opcional para administradores y revisión de límites de intentos
-  en el proyecto de producción.
-* Cabeceras de seguridad (CSP, HSTS, Referrer-Policy) y limitación de peticiones (Fase F/G).
-* Validación de archivos subidos y Storage privado con URLs firmadas (Fase E).
+  en el proyecto de producción; limitación de peticiones en las rutas públicas.
+* CSP con nonces o SRI para quitar `'unsafe-inline'`.
 * Copias de seguridad (Supabase Pro + PITR) y prueba de restauración documentada (Fase G).
 * Revisión jurídica RGPD/LOPDGDD, registro horario y geolocalización **antes de usar con
   trabajadores reales**. Este software aporta herramientas técnicas; no certifica cumplimiento.
